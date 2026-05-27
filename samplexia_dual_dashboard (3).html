@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samplexia — Dashboard Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F3EF;
+  --w:#FFFFFF;
+  --ink:#18171A;
+  --ink2:#454348;
+  --ink3:#8A8791;
+  --ink4:#B8B5BF;
+  --rule:#E8E5E0;
+  --rule2:#F0EDE8;
+  --gold:#B07D2A;
+  --gold-bg:#FAF3E6;
+  --gold-bd:#E8D5A8;
+  --red:#B03030;
+  --red-bg:#FAEAEA;
+  --red-bd:#E8B8B8;
+  --blue:#2555A0;
+  --blue-bg:#EAF0FA;
+  --blue-bd:#B8CCE8;
+  --grn:#286040;
+  --grn-bg:#EAF5EE;
+  --grn-bd:#B8DEC8;
+  --amber:#904010;
+  --amb-bg:#FDF0E8;
+  --amb-bd:#E8C8A8;
+  --r:6px;--r2:10px;--r3:14px;
+}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink);min-height:100vh;font-size:13px}
+
+/* ── SWITCHER ── */
+.switcher{display:flex;align-items:center;justify-content:center;gap:0;padding:32px 0 0}
+.sw-btn{
+  padding:10px 28px;font-size:13px;font-weight:500;cursor:pointer;
+  border:1px solid var(--rule);background:var(--w);color:var(--ink3);
+  transition:all 0.15s;font-family:'DM Sans',sans-serif;
+}
+.sw-btn:first-child{border-radius:var(--r) 0 0 var(--r);border-right:none}
+.sw-btn:last-child{border-radius:0 var(--r) var(--r) 0)}
+.sw-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sw-caption{text-align:center;font-size:11px;color:var(--ink3);margin:8px 0 24px;letter-spacing:0.04em}
+
+/* ── SHELL ── */
+.shell{max-width:1060px;margin:0 auto;padding:0 20px 40px}
+.dashboard{display:none}
+.dashboard.active{display:block}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--w);border:1px solid var(--rule);
+  border-radius:var(--r3) var(--r3) 0 0;
+  padding:16px 24px;display:flex;align-items:center;gap:16px;
+  border-bottom:1px solid var(--rule);
+}
+.logo{font-family:'Fraunces',serif;font-size:20px;font-weight:500;color:var(--ink);letter-spacing:-0.3px}
+.logo em{color:var(--gold);font-style:normal}
+.topbar-title{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+.topbar-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+.topbar-badge{
+  font-size:10px;font-weight:500;padding:5px 12px;border-radius:20px;
+  border:1px solid;cursor:pointer;white-space:nowrap;
+}
+.badge-intel{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.badge-full{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.badge-pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+.topbar-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink4)}
+
+/* ── BODY ── */
+.db-body{background:var(--w);border:1px solid var(--rule);border-top:none;border-radius:0 0 var(--r3) var(--r3);padding:0}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;gap:0;border-bottom:1px solid var(--rule)}
+.kpi-row.cols-4{grid-template-columns:repeat(4,1fr)}
+.kpi-row.cols-5{grid-template-columns:repeat(5,1fr)}
+.kpi{padding:16px 20px;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:none}
+.kpi-label{font-size:9px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+.kpi-val{font-family:'Fraunces',serif;font-size:26px;font-weight:300;color:var(--ink);line-height:1}
+.kpi-val.red{color:var(--red)}
+.kpi-val.grn{color:var(--grn)}
+.kpi-val small{font-size:14px;color:var(--ink3)}
+.kpi-delta{font-size:10px;margin-top:4px;color:var(--ink3)}
+.kpi-delta.up{color:var(--grn)}
+.kpi-delta.hot{color:var(--red)}
+.kpi-delta.warn{color:var(--amber)}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1.55fr 1fr;gap:0}
+.left-col{border-right:1px solid var(--rule)}
+
+/* ── SECTION HEAD ── */
+.sec-head{
+  padding:12px 20px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sec-title{font-size:12px;font-weight:500;color:var(--ink)}
+.sec-sub{font-size:10px;color:var(--ink3);margin-top:1px}
+.sec-link{font-size:10px;color:var(--gold);cursor:pointer;font-weight:500}
+
+/* ── PROJECT TABLE ── */
+.proj-table{width:100%;border-collapse:collapse}
+.proj-table thead tr{background:var(--rule2)}
+.proj-table thead th{
+  padding:7px 14px;text-align:left;
+  font-size:9px;font-weight:500;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--ink3);
+  border-bottom:1px solid var(--rule);white-space:nowrap;
+}
+.proj-table tbody tr{border-bottom:1px solid var(--rule);transition:background .1s;cursor:pointer}
+.proj-table tbody tr:last-child{border-bottom:none}
+.proj-table tbody tr:hover{background:var(--rule2)}
+.proj-table td{padding:9px 14px;font-size:11px;color:var(--ink2);vertical-align:middle}
+.td-name{font-weight:500;color:var(--ink);font-size:11px;line-height:1.25}
+.td-name small{display:block;font-weight:400;font-size:9px;color:var(--ink3);margin-top:1px}
+.td-mono{font-family:'DM Mono',monospace;font-size:10px}
+
+/* ── PILLS ── */
+.tier{display:inline-flex;align-items:center;gap:4px;font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap;letter-spacing:.06em;border:1px solid}
+.tier-hot{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.tier-warm{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.tier-pipe{background:var(--amb-bg);color:var(--amber);border-color:var(--amb-bd)}
+.tier-dot{width:4px;height:4px;border-radius:50%}
+.tier-hot .tier-dot{background:var(--red)}
+.tier-warm .tier-dot{background:var(--blue)}
+.tier-pipe .tier-dot{background:var(--amber)}
+.yr{display:inline-block;font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;font-family:'DM Mono',monospace}
+.y25{background:var(--red-bg);color:var(--red)}
+.y26{background:var(--blue-bg);color:var(--blue)}
+.y27{background:var(--amb-bg);color:var(--amber)}
+.y28{background:var(--grn-bg);color:var(--grn)}
+
+/* ── STATUS (full service only) ── */
+.status{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;padding:3px 8px;border-radius:3px;border:1px solid;cursor:pointer;white-space:nowrap;transition:opacity .1s}
+.status:hover{opacity:.8}
+.st-req{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.st-pend{background:var(--amb-bg);color:var(--amber);border-color:var(--amb-bd)}
+.st-meet{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.st-samp{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-bd)}
+.st-won{background:var(--grn-bg);color:var(--grn);border-color:var(--grn-bd)}
+.st-track{background:var(--rule2);color:var(--ink3);border-color:var(--rule)}
+
+/* ── SCORE ── */
+.score-wrap{display:flex;align-items:center;gap:6px}
+.score-bar{flex:1;height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px}
+.sf-hot{background:var(--red)}
+.sf-warm{background:var(--blue)}
+.sf-pipe{background:var(--amber)}
+.score-num{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);width:20px;text-align:right}
+
+/* ── RIGHT PANELS ── */
+.right-panel{display:flex;flex-direction:column}
+
+/* alerts */
+.alert-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 16px;border-bottom:1px solid var(--rule);
+  cursor:pointer;transition:background .1s;
+}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:var(--rule2)}
+.ai-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.ai-dot.red{background:var(--red)}
+.ai-dot.amber{background:var(--amber)}
+.ai-dot.blue{background:var(--blue)}
+.ai-title{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.ai-body{font-size:10px;color:var(--ink3);line-height:1.5}
+.ai-time{font-size:9px;color:var(--ink4);margin-top:3px;font-family:'DM Mono',monospace}
+
+/* chart */
+.chart-area{padding:16px 20px}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:110px;padding-bottom:18px;position:relative}
+.chart-bars::after{content:'';position:absolute;bottom:18px;left:0;right:0;height:1px;background:var(--rule)}
+.cb{flex:1;display:flex;flex-direction:column;align-items:center}
+.cb-bar{width:100%;border-radius:2px 2px 0 0;position:relative;min-height:3px}
+.cb-bar.now{background:var(--gold)}
+.cb-bar.act{background:var(--blue);opacity:.7}
+.cb-bar.dim{background:var(--rule)}
+.cb-lbl{font-size:8px;color:var(--ink3);margin-top:5px}
+.cb-val{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:7px;color:var(--ink3);font-family:'DM Mono',monospace;white-space:nowrap}
+
+/* intro tracker */
+.track-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 16px;border-bottom:1px solid var(--rule);
+  font-size:11px;cursor:pointer;transition:background .1s;
+}
+.track-item:last-child{border-bottom:none}
+.track-item:hover{background:var(--rule2)}
+.tk-num{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink4);width:16px;flex-shrink:0}
+.tk-name{font-weight:500;color:var(--ink);flex:1;font-size:11px}
+.tk-meta{font-size:9px;color:var(--ink3)}
+
+/* mini stats */
+.mini-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--rule)}
+.mini-stat{padding:12px 16px;border-right:1px solid var(--rule)}
+.mini-stat:last-child{border-right:none}
+.ms-val{font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:var(--ink)}
+.ms-val.grn{color:var(--grn)}
+.ms-lbl{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+/* cat scores */
+.cat-scores{padding:12px 16px}
+.cs-item{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cs-item:last-child{margin-bottom:0}
+.cs-lbl{font-size:10px;color:var(--ink2);width:72px;flex-shrink:0}
+.cs-track{flex:1;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.cs-fill{height:100%;border-radius:2px}
+.cs-val{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);width:24px;text-align:right}
+
+/* bottom strip */
+.db-foot{
+  background:var(--rule2);border-top:1px solid var(--rule);
+  padding:10px 24px;display:flex;align-items:center;justify-content:space-between;
+  border-radius:0 0 var(--r3) var(--r3);
+}
+.foot-brand{font-family:'Fraunces',serif;font-size:13px;color:var(--ink3)}
+.foot-brand em{color:var(--gold);font-style:normal}
+.foot-note{font-size:9px;color:var(--ink4)}
+
+/* filter bar */
+.filter-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 20px;
+  border-bottom:1px solid var(--rule);background:var(--rule2);
+}
+.filter-btn{
+  font-size:10px;font-weight:500;padding:4px 10px;border-radius:4px;
+  border:1px solid var(--rule);background:var(--w);color:var(--ink3);
+  cursor:pointer;transition:all .1s;font-family:'DM Sans',sans-serif;
+}
+.filter-btn.active-f{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filter-btn:hover:not(.active-f){border-color:var(--ink4);color:var(--ink)}
+.filter-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.export-btn{
+  font-size:10px;font-weight:500;padding:4px 12px;border-radius:4px;
+  border:1px solid var(--rule);background:var(--w);color:var(--ink2);
+  cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;
+}
+.export-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;
+  /* Use flex layout so the modal itself contributes to height */
+  min-height:100vh;
+}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--w);border:1px solid var(--rule);
+  border-radius:var(--r3);width:480px;
+  overflow:hidden;
+  transform:translateY(12px);transition:transform .2s;
+}
+.modal-bg.open .modal{transform:translateY(0)}
+.mhead{padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;align-items:flex-start;gap:12px}
+.mhead-info{flex:1}
+.mtitle{font-family:'Fraunces',serif;font-size:17px;font-weight:300;color:var(--ink)}
+.msub{font-size:10px;color:var(--ink3);margin-top:2px}
+.mclose{width:26px;height:26px;border-radius:50%;background:var(--rule2);border:1px solid var(--rule);font-size:15px;color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .1s}
+.mclose:hover{background:var(--rule);color:var(--ink)}
+.mbody{padding:16px 20px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mf{margin-bottom:4px}
+.mf-label{font-size:9px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.mf-val{font-size:13px;color:var(--ink)}
+.mf-val.big{font-family:'Fraunces',serif;font-size:20px;font-weight:300;color:var(--gold)}
+.m-insight{background:var(--rule2);border-left:2px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:10px 12px;font-size:11px;color:var(--ink2);line-height:1.65;margin-bottom:12px}
+.m-cta{display:flex;gap:8px}
+.btn-primary{flex:1;padding:9px;border-radius:var(--r);background:var(--ink);color:#fff;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-sec{flex:1;padding:9px;border-radius:var(--r);background:transparent;color:var(--ink2);font-size:12px;border:1px solid var(--rule);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .1s}
+.btn-sec:hover{background:var(--rule2)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--ink);color:#fff;border-radius:var(--r2);
+  padding:10px 16px;font-size:12px;
+  transform:translateY(60px);opacity:0;transition:all .25s;z-index:200;
+  display:flex;align-items:center;gap:8px;max-width:300px;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{color:#7CDB9A;font-size:14px}
+
+/* info banner */
+.info-banner{
+  margin:0 20px 0;padding:10px 14px;
+  border-radius:var(--r2) var(--r2) 0 0;
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:500;
+}
+.banner-intel{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);border-bottom:none}
+.banner-full{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);border-bottom:none}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.dashboard.active{animation:fadeUp .3s ease both}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SWITCHER -->
+  <div class="switcher">
+    <button class="sw-btn active" id="sw1" onclick="switchDash('intel')">Intelligence Only</button>
+    <button class="sw-btn" id="sw2" onclick="switchDash('full')">Full Service</button>
+  </div>
+  <div class="sw-caption" id="sw-cap">Tier 1 · Data subscriber · Brand runs their own BD</div>
+
+  <!-- ════════════ INTELLIGENCE DASHBOARD ════════════ -->
+  <div class="dashboard active" id="dash-intel">
+
+    <div class="info-banner banner-intel">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="6.5" stroke="currentColor"/><path d="M7 6v4M7 4.5v.5" stroke="currentColor" stroke-linecap="round"/></svg>
+      Intelligence plan · Read-only · Export available · Your team handles all BD
+    </div>
+
+    <div class="topbar">
+      <div class="logo">Samplexia<em>.</em></div>
+      <div>
+        <div class="topbar-title">Project Intelligence</div>
+        <div class="topbar-sub">Chandigarh · Mohali · Panchkula</div>
+      </div>
+      <span class="topbar-badge badge-intel">Tiles category · 34 projects</span>
+      <div class="topbar-date">May 2025</div>
+    </div>
+
+    <div class="db-body">
+      <div class="kpi-row cols-4">
+        <div class="kpi">
+          <div class="kpi-label">Your pipeline</div>
+          <div class="kpi-val">34 <small>projects</small></div>
+          <div class="kpi-delta up">↑ 8 added this month</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Act now</div>
+          <div class="kpi-val red">5</div>
+          <div class="kpi-delta hot">Procurement active</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Window opening</div>
+          <div class="kpi-val">15</div>
+          <div class="kpi-delta warn">Structure → 2026</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pipeline value</div>
+          <div class="kpi-val">₹8.4 <small>K Cr</small></div>
+          <div class="kpi-delta">Tile-relevant total</div>
+        </div>
+      </div>
+
+      <!-- filter bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active-f" onclick="filterIntel('ALL',this)">All</button>
+        <button class="filter-btn" onclick="filterIntel('HOT',this)">🔴 Act now</button>
+        <button class="filter-btn" onclick="filterIntel('WARM',this)">🔵 Opening soon</button>
+        <button class="filter-btn" onclick="filterIntel('PIPELINE',this)">🟡 Pipeline</button>
+        <div class="filter-right">
+          <button class="export-btn" onclick="toast('Downloading CSV...')">↓ Export CSV</button>
+          <button class="export-btn" onclick="toast('Generating PDF report...')">↓ PDF report</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="left-col">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Priority projects — Tiles & Surfaces</div>
+              <div class="sec-sub">Ranked by procurement urgency · Updated weekly from ground</div>
+            </div>
+          </div>
+          <table class="proj-table" id="intel-table">
+            <thead>
+              <tr>
+                <th style="width:36%">Project</th>
+                <th>Value</th>
+                <th>Stage</th>
+                <th>Target</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="intel-tbody">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="right-panel">
+          <div class="sec-head">
+            <div class="sec-title">Pipeline by completion year</div>
+          </div>
+          <div class="chart-area">
+            <div class="chart-bars">
+              <div class="cb"><div class="cb-bar dim" style="height:18%"><span class="cb-val">22</span></div><div class="cb-lbl">2024</div></div>
+              <div class="cb"><div class="cb-bar now" style="height:30%"><span class="cb-val">₹1.7K</span></div><div class="cb-lbl" style="color:var(--gold);font-weight:500">2025</div></div>
+              <div class="cb"><div class="cb-bar act" style="height:88%"><span class="cb-val">₹10.5K</span></div><div class="cb-lbl">2026</div></div>
+              <div class="cb"><div class="cb-bar act" style="height:74%"><span class="cb-val">₹9.1K</span></div><div class="cb-lbl">2027</div></div>
+              <div class="cb"><div class="cb-bar dim" style="height:55%"><span class="cb-val">₹7.4K</span></div><div class="cb-lbl">2028</div></div>
+            </div>
+            <div style="font-size:9px;color:var(--ink3);text-align:center;border-top:1px solid var(--rule);padding-top:8px">Pipeline value in ₹ Cr · Mohali–Tricity combined</div>
+          </div>
+
+          <div style="border-top:1px solid var(--rule)">
+            <div class="sec-head">
+              <div class="sec-title">Category opportunity score</div>
+            </div>
+            <div class="cat-scores">
+              <div class="cs-item"><div class="cs-lbl">Premium res.</div><div class="cs-track"><div class="cs-fill" style="width:92%;background:var(--gold)"></div></div><div class="cs-val">92</div></div>
+              <div class="cs-item"><div class="cs-lbl">Hospitality</div><div class="cs-track"><div class="cs-fill" style="width:88%;background:var(--red)"></div></div><div class="cs-val">88</div></div>
+              <div class="cs-item"><div class="cs-lbl">Commercial</div><div class="cs-track"><div class="cs-fill" style="width:65%;background:var(--blue)"></div></div><div class="cs-val">65</div></div>
+              <div class="cs-item"><div class="cs-lbl">Mid-res.</div><div class="cs-track"><div class="cs-fill" style="width:42%;background:var(--rule)"></div></div><div class="cs-val">42</div></div>
+            </div>
+          </div>
+
+          <div class="mini-row">
+            <div class="mini-stat"><div class="ms-val">228</div><div class="ms-lbl">Total tracked</div></div>
+            <div class="mini-stat"><div class="ms-val" style="color:var(--blue)">87</div><div class="ms-lbl">Your category</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="db-foot">
+      <div class="foot-brand">Samplexia<em>.</em></div>
+      <div class="foot-note">Intelligence plan · Tiles category · May 2025 · Read-only · Not for redistribution</div>
+    </div>
+  </div>
+
+  <!-- ════════════ FULL SERVICE DASHBOARD ════════════ -->
+  <div class="dashboard" id="dash-full">
+
+    <div class="info-banner banner-full">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 10l3-3 2.5 2.5L11 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Full Service plan · Samplexia executes BD on your behalf · Category exclusive
+    </div>
+
+    <div class="topbar">
+      <div class="logo">Samplexia<em>.</em></div>
+      <div>
+        <div class="topbar-title">Project Intelligence + BD Execution</div>
+        <div class="topbar-sub">Chandigarh · Mohali · Panchkula</div>
+      </div>
+      <span class="topbar-badge badge-full badge-pulse">⚡ 3 procurement decisions active</span>
+      <div class="topbar-date">May 2025</div>
+    </div>
+
+    <div class="db-body">
+      <div class="kpi-row cols-5">
+        <div class="kpi">
+          <div class="kpi-label">Your pipeline</div>
+          <div class="kpi-val">34 <small>projects</small></div>
+          <div class="kpi-delta up">↑ 8 this month</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Act now</div>
+          <div class="kpi-val red">3</div>
+          <div class="kpi-delta hot">⚡ This week</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">In progress</div>
+          <div class="kpi-val">4</div>
+          <div class="kpi-delta warn">Samplexia active</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Spec won</div>
+          <div class="kpi-val grn">1</div>
+          <div class="kpi-delta up">₹68L value</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pipeline value</div>
+          <div class="kpi-val">₹8.4 <small>K Cr</small></div>
+          <div class="kpi-delta">Exclusive access</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active-f" onclick="filterFull('ALL',this)">All</button>
+        <button class="filter-btn" onclick="filterFull('HOT',this)">⚡ Act now</button>
+        <button class="filter-btn" onclick="filterFull('ACTIVE',this)">🔄 In progress</button>
+        <button class="filter-btn" onclick="filterFull('WON',this)">✓ Won</button>
+        <div class="filter-right">
+          <button class="export-btn" onclick="toast('Downloading CSV...')">↓ Export</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="left-col">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Projects + BD status</div>
+              <div class="sec-sub">Click a project to request introduction or view details</div>
+            </div>
+          </div>
+          <table class="proj-table" id="full-table">
+            <thead>
+              <tr>
+                <th style="width:34%">Project</th>
+                <th>Value</th>
+                <th>Stage</th>
+                <th>Target</th>
+                <th style="min-width:100px">BD Status</th>
+              </tr>
+            </thead>
+            <tbody id="full-tbody">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="right-panel">
+          <div class="sec-head"><div class="sec-title">Intelligence alerts</div></div>
+          <div id="alert-list">
+            <div class="alert-item" onclick="openModal('IHG Omaxe Holiday Inn','₹206 Cr','HOT','2025','Hospitality','New Chandigarh',95,'Hotel procurement active now. PMC finalising tile and flooring specification this month. 200+ rooms of premium tile requirement. Highest priority project in your category.')">
+              <div class="ai-dot red"></div>
+              <div><div class="ai-title">IHG Omaxe Holiday Inn</div><div class="ai-body">PMC finalising tile spec. Last window — act today.</div><div class="ai-time">2 days ago</div></div>
+            </div>
+            <div class="alert-item" onclick="toast('Opening project details...')">
+              <div class="ai-dot" style="background:var(--amber)"></div>
+              <div><div class="ai-title">Turnstone Medallion Aurum</div><div class="ai-body">PMC appointed. Spec process begins Q3 2025.</div><div class="ai-time">5 days ago</div></div>
+            </div>
+            <div class="alert-item" onclick="toast('Opening project details...')">
+              <div class="ai-dot blue"></div>
+              <div><div class="ai-title">Primary Arcadia Park East</div><div class="ai-body">Architect meetings starting. Introduce brand now.</div><div class="ai-time">1 week ago</div></div>
+            </div>
+            <div class="alert-item" onclick="toast('Opening project details...')">
+              <div class="ai-dot blue"></div>
+              <div><div class="ai-title">SRG Marbella Royce</div><div class="ai-body">Structure nearing completion. Procurement in 4 months.</div><div class="ai-time">10 days ago</div></div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--rule)">
+            <div class="sec-head"><div class="sec-title">My introductions</div><div class="sec-link" onclick="toast('Loading all introductions...')">View all →</div></div>
+            <div class="track-item"><div class="tk-num">01</div><div><div class="tk-name">IHG Omaxe Holiday Inn</div><div class="tk-meta">Introduced 12 May · ₹206 Cr</div></div><span class="status st-meet">Meeting done</span></div>
+            <div class="track-item"><div class="tk-num">02</div><div><div class="tk-name">Orbit Signature Walk</div><div class="tk-meta">Introduced 18 May · ₹178 Cr</div></div><span class="status st-samp">Sample sent</span></div>
+            <div class="track-item"><div class="tk-num">03</div><div><div class="tk-name">DLF Valley Gardens</div><div class="tk-meta">Introduced 3 Apr · ₹225 Cr</div></div><span class="status st-won">✓ Spec won · ₹68L</span></div>
+            <div class="track-item"><div class="tk-num">04</div><div><div class="tk-name">Joy Grand</div><div class="tk-meta">Requested 20 May · ₹513 Cr</div></div><span class="status st-pend">Pending</span></div>
+          </div>
+
+          <div class="mini-row">
+            <div class="mini-stat"><div class="ms-val grn">₹68L</div><div class="ms-lbl">Spec value won</div></div>
+            <div class="mini-stat"><div class="ms-val">4.8×</div><div class="ms-lbl">ROI on fee</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="db-foot">
+      <div class="foot-brand">Samplexia<em>.</em></div>
+      <div class="foot-note">Full Service · Tiles · Category exclusive · Simpolo Ceramics · May 2025</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mhead-info">
+        <div class="mtitle" id="m-title"></div>
+        <div class="msub" id="m-sub"></div>
+      </div>
+      <div class="mclose" onclick="document.getElementById('modal').classList.remove('open')">×</div>
+    </div>
+    <div class="mbody">
+      <div class="mgrid">
+        <div class="mf"><div class="mf-label">Value</div><div class="mf-val big" id="m-val"></div></div>
+        <div class="mf"><div class="mf-label">Stage</div><div class="mf-val" id="m-stage"></div></div>
+        <div class="mf"><div class="mf-label">Target completion</div><div class="mf-val" id="m-yr"></div></div>
+        <div class="mf"><div class="mf-label">Opportunity score</div><div class="mf-val" id="m-score" style="color:var(--gold);font-family:'DM Mono',monospace"></div></div>
+      </div>
+      <div class="m-insight" id="m-insight"></div>
+      <div class="m-cta" id="m-cta"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<script>
+const projects = [
+  {tier:'HOT',name:'IHG Omaxe Holiday Inn Five Star',loc:'New Chandigarh',cost:206,yr:'2025',score:95,type:'Hospitality',insight:'Hotel procurement active now. PMC finalising tile and flooring specification this month. 200+ rooms of premium tile requirement. Last window — act today.',status:'req'},
+  {tier:'HOT',name:'Orbit Signature Walk',loc:'Mohali',cost:178,yr:'2025',score:95,type:'Residential',insight:'Finishing stage. Contractor accepting tile samples this week. Premium residential high-end buyer segment. Your product positioning matches exactly.',status:'meet'},
+  {tier:'HOT',name:'Jubilee Hamellia',loc:'Sector 92, Mohali',cost:100,yr:'2027',score:92,type:'Residential',insight:'Procurement opened early despite 2027 completion. Developer actively evaluating. Architect shortlisting tile brands now — window is open.',status:'samp'},
+  {tier:'HOT',name:'Cross Khetan Swiss Gardens',loc:'Sector 115, Mohali',cost:30,yr:'2025',score:88,type:'Residential',insight:'Final procurement round. Small but fast-moving project. Decision expected within 2 weeks.',status:'req'},
+  {tier:'HOT',name:'Gill Foothill',loc:'Mohali',cost:24,yr:'2025',score:85,type:'Residential',insight:'Near handover. Site contractor has final say on tile selection. Accessible entry point.',status:'track'},
+  {tier:'WARM',name:'Primary Arcadia Park East',loc:'Kharar, Mohali',cost:1279,yr:'2026',score:82,type:'Residential',insight:'Mega township — 1,000+ units. Structure completing. Procurement window opens Q3 2025. Largest tile opportunity in pipeline.',status:'track'},
+  {tier:'WARM',name:'Turnstone Medallion Aurum',loc:'Sector 67, Mohali',cost:1036,yr:'2026',score:80,type:'Residential',insight:'Premium high-rise luxury residential. PMC appointment expected Q3 2025. Ideal time to get specified before shortlist closes.',status:'req'},
+  {tier:'WARM',name:'SRG Marbella Royce',loc:'Manauli, Mohali',cost:832,yr:'2026',score:78,type:'Residential',insight:'Luxury branded residential. Marbella brand implies premium specification. Architect known to specify premium tiles.',status:'req'},
+  {tier:'WARM',name:'Maya Green Lotus Utsav',loc:'Zirakpur',cost:540,yr:'2026',score:75,type:'Residential',insight:'Large residential development. Structure completing mid-2025. Good volume opportunity for standard premium range.',status:'track'},
+  {tier:'WARM',name:'Joy Grand',loc:'Sector 86, Mohali',cost:513,yr:'2026',score:75,type:'Residential',insight:'Premium group housing. Developer engaged with Samplexia. First-presentation slot available for registered brands.',status:'pend'},
+  {tier:'WARM',name:'Curo One',loc:'Mohali',cost:438,yr:'2026',score:72,type:'Residential',insight:'Established developer with history of premium specifications. Procurement window 9 months out.',status:'track'},
+  {tier:'WARM',name:'Escon Primera',loc:'Zirakpur',cost:438,yr:'2026',score:70,type:'Residential',insight:'High-rise residential. Strong sales velocity means procurement timeline is likely to accelerate.',status:'track'},
+  {tier:'WARM',name:'STJ Mohali City Centre',loc:'Aerocity, Mohali',cost:364,yr:'2026',score:65,type:'Commercial',insight:'Mixed-use commercial. Common area tile specification is substantial. Good opportunity for large-format commercial range.',status:'track'},
+  {tier:'PIPELINE',name:'Unitech Residential Township',loc:'Mohali',cost:2212,yr:'2028',score:55,type:'Residential',insight:'Massive long-term pipeline. Build developer relationship now. Procurement opens 2027.',status:'track'},
+  {tier:'PIPELINE',name:'Sushma Belleza',loc:'Nagla, Mohali',cost:636,yr:'2027',score:52,type:'Residential',insight:'Premium brand by Sushma Group. Strong specification history. Procurement window opens in 18 months.',status:'track'},
+];
+
+const statusConfig = {
+  req:{label:'Request intro',cls:'st-req'},
+  pend:{label:'Pending',cls:'st-pend'},
+  meet:{label:'Meeting done',cls:'st-meet'},
+  samp:{label:'Sample sent',cls:'st-samp'},
+  won:{label:'✓ Spec won',cls:'st-won'},
+  track:{label:'Track',cls:'st-track'},
+};
+
+let intelFilter = 'ALL';
+let fullFilter = 'ALL';
+
+function renderIntel(filter) {
+  const tbody = document.getElementById('intel-tbody');
+  let rows = projects;
+  if(filter !== 'ALL') rows = projects.filter(p => p.tier === filter);
+  tbody.innerHTML = rows.map(p => `
+    <tr onclick="openModal('${p.name}','₹${p.cost} Cr','${p.tier}','${p.yr}','${p.type}','${p.loc}',${p.score},'${p.insight}')">
+      <td><div class="td-name">${p.name}<small>${p.loc}</small></div></td>
+      <td class="td-mono">₹${p.cost} Cr</td>
+      <td><span class="tier tier-${p.tier.toLowerCase()}"><span class="tier-dot"></span>${p.tier}</span></td>
+      <td><span class="yr y${p.yr.slice(0,2)}">${p.yr}</span></td>
+      <td><div class="score-wrap"><div class="score-bar"><div class="score-fill sf-${p.tier.toLowerCase()}" style="width:${p.score}%"></div></div><div class="score-num">${p.score}</div></div></td>
+    </tr>`).join('');
+}
+
+function renderFull(filter) {
+  const tbody = document.getElementById('full-tbody');
+  let rows = projects;
+  if(filter === 'HOT') rows = projects.filter(p => p.tier === 'HOT');
+  else if(filter === 'ACTIVE') rows = projects.filter(p => ['meet','samp','pend'].includes(p.status));
+  else if(filter === 'WON') rows = projects.filter(p => p.status === 'won');
+  const sc = statusConfig;
+  tbody.innerHTML = rows.map(p => {
+    const s = sc[p.status] || sc.track;
+    const clickAction = p.status === 'req' || p.status === 'track'
+      ? `onStatusClick('${p.name}','${p.status}')`
+      : `openModal('${p.name}','₹${p.cost} Cr','${p.tier}','${p.yr}','${p.type}','${p.loc}',${p.score},'${p.insight}')`;
+    return `<tr onclick="openModal('${p.name}','₹${p.cost} Cr','${p.tier}','${p.yr}','${p.type}','${p.loc}',${p.score},'${p.insight}')">
+      <td><div class="td-name">${p.name}<small>${p.loc}</small></div></td>
+      <td class="td-mono">₹${p.cost} Cr</td>
+      <td><span class="tier tier-${p.tier.toLowerCase()}"><span class="tier-dot"></span>${p.tier}</span></td>
+      <td><span class="yr y${p.yr.slice(0,2)}">${p.yr}</span></td>
+      <td><span class="status ${s.cls}" onclick="event.stopPropagation();${clickAction}">${s.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterIntel(f, btn) {
+  intelFilter = f;
+  document.querySelectorAll('#dash-intel .filter-btn').forEach(b => b.classList.remove('active-f'));
+  btn.classList.add('active-f');
+  renderIntel(f);
+}
+
+function filterFull(f, btn) {
+  fullFilter = f;
+  document.querySelectorAll('#dash-full .filter-btn').forEach(b => b.classList.remove('active-f'));
+  btn.classList.add('active-f');
+  renderFull(f);
+}
+
+function switchDash(type) {
+  const isIntel = type === 'intel';
+  document.getElementById('dash-intel').classList.toggle('active', isIntel);
+  document.getElementById('dash-full').classList.toggle('active', !isIntel);
+  document.getElementById('sw1').classList.toggle('active', isIntel);
+  document.getElementById('sw2').classList.toggle('active', !isIntel);
+  document.getElementById('sw-cap').textContent = isIntel
+    ? 'Tier 1 · Data subscriber · Brand runs their own BD'
+    : 'Tier 2 · Full service · Samplexia executes BD · Category exclusive';
+}
+
+function openModal(name, val, tier, yr, type, loc, score, insight) {
+  document.getElementById('m-title').textContent = name;
+  document.getElementById('m-sub').textContent = loc + ' · ' + type;
+  document.getElementById('m-val').textContent = val;
+  const tierMap = {HOT:'tier-hot',WARM:'tier-warm',PIPELINE:'tier-pipe'};
+  document.getElementById('m-stage').innerHTML = `<span class="tier ${tierMap[tier]}"><span class="tier-dot"></span>${tier}</span>`;
+  document.getElementById('m-yr').innerHTML = `<span class="yr y${yr.slice(0,2)}">${yr}</span>`;
+  document.getElementById('m-score').textContent = score + ' / 100';
+  document.getElementById('m-insight').textContent = insight;
+  const isIntel = document.getElementById('dash-intel').classList.contains('active');
+  document.getElementById('m-cta').innerHTML = isIntel
+    ? `<button class="btn-primary" onclick="toast('Project saved to your watchlist.');document.getElementById('modal').classList.remove('open')">Save to watchlist</button>
+       <button class="btn-sec" onclick="toast('Downloading project brief...');document.getElementById('modal').classList.remove('open')">Download brief</button>`
+    : `<button class="btn-primary" onclick="toast('Introduction requested — Samplexia confirms within 24 hours.');document.getElementById('modal').classList.remove('open')">Request introduction</button>
+       <button class="btn-sec" onclick="toast('Project added to watchlist.');document.getElementById('modal').classList.remove('open')">Add to watchlist</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if(e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+}
+
+function onStatusClick(name, status) {
+  if(status === 'req') {
+    openModal(name,'','HOT','2025','Residential','Mohali',90,'Click Request Introduction to begin the process. Samplexia will contact the SPOC within 24 hours and confirm a meeting slot.');
+  } else {
+    toast('Project added to watchlist — you will be alerted when procurement opens.');
+  }
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+renderIntel('ALL');
+renderFull('ALL');
+</script>
+</body>
+</html>
